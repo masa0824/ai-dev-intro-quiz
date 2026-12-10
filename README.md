@@ -21,7 +21,7 @@ HTML・CSS・JavaScript だけで作っていて、外部のサイトからは�
 |---|---|
 | index.html | 画面の骨組み。questions.js → app.js の順に読み込む |
 | questions.js | 問題のデータ（配列 QUESTIONS）。問題文・選択肢・正解の番号（0から数える）・分野を書く |
-| app.js | クイズの動き。問題を順に出して正誤を判定し、全問の後に点数を出して記録（localStorage）を残す |
+| app.js | クイズの動き。問題を毎回入れ替えた順に出して正誤を判定し、全問の後に点数を出して記録（localStorage）を残す |
 | style.css | 見た目 |
 | requirements.md | 作るものの要件（目的・条件・完成の姿） |
 | CLAUDE.md | AI が毎回読む決まり |
@@ -29,4 +29,4 @@ HTML・CSS・JavaScript だけで作っていて、外部のサイトからは�
 
 ## これから
 
-残りの完成の姿（出題順の入れ替え、分野選び、タイマー、GitHub Pages での公開など）は requirements.md に書いてあります。
+残りの完成の姿（分野選び、タイマー、GitHub Pages での公開など）は requirements.md に書いてあります。

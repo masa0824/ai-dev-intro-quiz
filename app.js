@@ -1,5 +1,6 @@
 // クイズの動き
 // 問題を1問ずつ出し、全問を解いたら点数を出して、記録をブラウザ（localStorage）に残す。
+// 出題の順は毎回入れ替える（選択肢の並びはそのまま）。
 
 const quizScreenEl = document.getElementById("quiz-screen");
 const progressEl = document.getElementById("progress");
@@ -20,12 +21,26 @@ const STORAGE_KEY = "ai-dev-intro-quiz";
 
 let currentIndex = 0; // 今が何問目か（0から数える）
 let correctCount = 0; // 正解した数
+let quizQuestions = []; // 今回の出題の順に並べた問題
+
+// 配列の並びを入れ替えた写しを返す（フィッシャー–イェーツ）
+// 元の配列（QUESTIONS）は変えない。
+function shuffle(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy;
+}
 
 // 今の問題を出す
 function showQuestion() {
-  const current = QUESTIONS[currentIndex];
+  const current = quizQuestions[currentIndex];
 
-  progressEl.textContent = "第" + (currentIndex + 1) + "問 / 全" + QUESTIONS.length + "問";
+  progressEl.textContent = "第" + (currentIndex + 1) + "問 / 全" + quizQuestions.length + "問";
   questionEl.textContent = current.question;
 
   // 前の問題の選択肢・正誤の表示を消す
@@ -47,7 +62,7 @@ function showQuestion() {
 
 // 選んだ答えを正解の番号と比べて、結果を出す
 function checkAnswer(selected) {
-  const current = QUESTIONS[currentIndex];
+  const current = quizQuestions[currentIndex];
 
   // 答えた後は選択肢を押せないようにし、
   // 正解のボタンは緑、選んだボタンが不正解なら赤にする
@@ -76,7 +91,7 @@ function checkAnswer(selected) {
   }
 
   // 次へ進むボタンを出す（最後の問題では「結果を見る」）
-  const isLast = currentIndex === QUESTIONS.length - 1;
+  const isLast = currentIndex === quizQuestions.length - 1;
   nextButton.textContent = isLast ? "結果を見る" : "次の問題";
   nextButton.hidden = false;
   nextButton.focus();
@@ -85,7 +100,7 @@ function checkAnswer(selected) {
 // 「次の問題」「結果を見る」を押したとき
 nextButton.addEventListener("click", () => {
   currentIndex++;
-  if (currentIndex < QUESTIONS.length) {
+  if (currentIndex < quizQuestions.length) {
     showQuestion();
   } else {
     showResult();
@@ -124,7 +139,7 @@ function rate(result) {
 
 // 全問を解いた後：点数を出し、記録を更新して、前回の点数と最高点を出す
 function showResult() {
-  const now = { score: correctCount, total: QUESTIONS.length };
+  const now = { score: correctCount, total: quizQuestions.length };
 
   // 今回の結果を保存する前に、前の記録を読む
   const record = loadRecord();
@@ -148,8 +163,9 @@ function showResult() {
   retryButton.focus();
 }
 
-// 「もう一度」を押したとき：最初から解き直す
+// 「もう一度」を押したとき：出題の順を入れ替えて、最初から解き直す
 retryButton.addEventListener("click", () => {
+  quizQuestions = shuffle(QUESTIONS);
   currentIndex = 0;
   correctCount = 0;
   resultScreenEl.hidden = true;
@@ -157,5 +173,6 @@ retryButton.addEventListener("click", () => {
   showQuestion();
 });
 
-// 最初の問題を出す
+// 出題の順を入れ替えて、最初の問題を出す
+quizQuestions = shuffle(QUESTIONS);
 showQuestion();
