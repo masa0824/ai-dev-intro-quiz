@@ -70,3 +70,36 @@ body {
 .result.wrong {
   color: #cf222e; /* 赤 */
 }
+
+/* hidden を付けたものは必ず隠す（display の指定に負けないように） */
+[hidden] {
+  display: none !important;
+}
+
+/* 何問目か */
+.progress {
+  margin-bottom: 0;
+  color: #59636e;
+}
+
+/* 「次の問題」「結果を見る」「もう一度」のボタン */
+.action {
+  padding: 12px 24px;
+  font-size: 18px;
+  cursor: pointer;
+  background: #0969da;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+}
+
+/* 結果の点数 */
+.score {
+  font-weight: bold;
+  font-size: 24px;
+}
+
+/* 記録を保存できなかったときの文 */
+.save-error {
+  color: #cf222e;
+}

@@ -10,14 +10,33 @@
   <main class="quiz">
     <h1>自分のクイズ</h1>
 
-    <!-- 問題文を出す場所 -->
-    <p id="question" class="question"></p>
+    <!-- 問題の画面 -->
+    <section id="quiz-screen">
+      <!-- 何問目かを出す場所 -->
+      <p id="progress" class="progress"></p>
 
-    <!-- 選択肢のボタンを並べる場所 -->
-    <div id="choices" class="choices"></div>
+      <!-- 問題文を出す場所 -->
+      <p id="question" class="question"></p>
 
-    <!-- 正解・不正解を出す場所 -->
-    <p id="result" class="result" aria-live="polite"></p>
+      <!-- 選択肢のボタンを並べる場所 -->
+      <div id="choices" class="choices"></div>
+
+      <!-- 正解・不正解を出す場所 -->
+      <p id="result" class="result" aria-live="polite"></p>
+
+      <!-- 答えた後に出すボタン（最後の問題では「結果を見る」になる） -->
+      <button id="next-button" class="action" type="button" hidden>次の問題</button>
+    </section>
+
+    <!-- 結果の画面（全問を解いた後に出す） -->
+    <section id="result-screen" hidden>
+      <h2>結果</h2>
+      <p id="score" class="score"></p>
+      <p id="last-score"></p>
+      <p id="best-score"></p>
+      <p id="save-error" class="save-error" hidden>記録を保存できませんでした</p>
+      <button id="retry-button" class="action" type="button">もう一度</button>
+    </section>
   </main>
 
   <!-- データを先に読み込み、そのあとで動きを読み込む -->
