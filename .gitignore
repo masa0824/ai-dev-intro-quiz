@@ -1,0 +1,15 @@
+# 秘密情報（API キー・パスワード・トークン）を書いたファイル
+.env
+.env.*
+*.key
+*.pem
+
+# OS とエディタが作るファイル
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+
+# 一時ファイル
+*.log
+*.tmp
