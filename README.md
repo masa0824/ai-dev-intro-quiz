@@ -17,6 +17,13 @@ Web と Git のきほんを復習するための、小さなクイズアプリ�
 サーバーやインストールは要りません。
 HTML・CSS・JavaScript だけで作っていて、外部のサイトからは何も読み込みません。
 
+## 確かめ方
+
+- 自動のテスト：tests.html をブラウザで開きます。いちばん上に「〇件中 〇件 成功・〇件 失敗」と出ます。開いても、自分の点数の記録と制限時間の設定は変わりません。
+- 人の目での確認：index.html を開き、CHECKLIST.md の一覧を上から順に確かめます。
+
+自動のテストは index.html と style.css を読み込まないので、この2つのまちがいは見つかりません。CHECKLIST.md で確かめてください。
+
 ## ファイルの役割
 
 | ファイル | 役割 |
@@ -25,6 +32,9 @@ HTML・CSS・JavaScript だけで作っていて、外部のサイトからは�
 | questions.js | 問題のデータ（配列 QUESTIONS）。問題文・選択肢・正解の番号（0から数える）・分野を書く |
 | app.js | クイズの動き。選んだ分野の問題を毎回ランダムな順に出して正誤を判定し、全問の後に点数を出して分野ごとの記録（localStorage）を残す。1問の制限時間の秒数は TIME_LIMIT_SECONDS で変える |
 | style.css | 見た目 |
+| tests.html | 自動のテストのページ。結果を出す場所と、app.js が使う画面の部品（index.html と同じ id）を書く。index.html の id を変えたら、ここも直す |
+| tests.js | 自動のテストの中身。本物の questions.js と app.js を動かして確かめる |
+| CHECKLIST.md | 人がブラウザで確かめる一覧 |
 | requirements.md | 作るものの要件（目的・条件・完成の姿） |
 | CLAUDE.md | AI が毎回読む決まり |
 | .gitignore | Git に入れないファイル（秘密情報・一時ファイルなど）の一覧 |

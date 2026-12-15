@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 題名は、テストが終わると tests.js が結果の文に変える -->
+  <title>テストはまだ動いていません</title>
+  <style>
+    body {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      font-family: sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: #1f2328;
+      overflow-wrap: anywhere; /* 長い英字も折り返す */
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    /* いちばん上の結果の文 */
+    .summary {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .test-list {
+      padding-left: 2em;
+    }
+
+    .test-list li {
+      margin: 0 0 8px;
+      padding: 8px 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+    }
+
+    .test-list li.is-fail {
+      border: 2px solid #cf222e;
+    }
+
+    /* 「成功」「失敗」の文字（色だけに頼らず、文字でも分かるようにする） */
+    .mark {
+      margin-right: 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #1a7f37;
+    }
+
+    .is-fail .mark {
+      background: #cf222e;
+    }
+
+    dl {
+      margin: 8px 0 0;
+    }
+
+    dt {
+      font-weight: bold;
+    }
+
+    dd {
+      margin: 0 0 4px 1em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>自分のクイズのテスト</h1>
+    <p id="test-summary" class="summary" role="status">テストはまだ動いていません</p>
+    <p>このページを開いても、自分の点数の記録と制限時間の設定は変わりません。</p>
+    <ol id="test-list" class="test-list"></ol>
+  </main>
+
+  <!-- app.js が動くのに要る画面の部品（テストの間だけ使うので、見えないようにしておく）。
+       index.html と同じ id にする。index.html の id を変えたら、ここも直す。 -->
+  <div hidden>
+    <section id="category-screen">
+      <input id="timer-checkbox" type="checkbox" checked>
+      <span id="timer-setting-text"></span>
+      <div id="categories"></div>
+    </section>
+
+    <section id="quiz-screen" hidden>
+      <p id="quiz-category"></p>
+      <button id="quit-button" type="button">分野を選び直す</button>
+      <p id="progress"></p>
+      <p id="timer" hidden></p>
+      <p id="question" tabindex="-1"></p>
+      <div id="choices"></div>
+      <p id="result"></p>
+      <button id="next-button" type="button" hidden>次の問題</button>
+    </section>
+
+    <section id="result-screen" hidden>
+      <h2 id="result-title" tabindex="-1">結果</h2>
+      <p id="result-category"></p>
+      <p id="score"></p>
+      <p id="last-score"></p>
+      <p id="best-score"></p>
+      <p id="save-error" hidden>記録を保存できませんでした</p>
+      <button id="retry-button" type="button">もう一度</button>
+      <button id="change-category-button" type="button">分野を選び直す</button>
+    </section>
+  </div>
+
+  <!-- tests.js を必ず最初に読み込む（app.js が動く前に、保存場所をテスト用に差し替えるため）。
+       テストは、questions.js と app.js の読み込みが終わってから始まる。 -->
+  <script src="tests.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
