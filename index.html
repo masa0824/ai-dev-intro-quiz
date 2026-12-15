@@ -10,8 +10,19 @@
   <main class="quiz">
     <h1>自分のクイズ</h1>
 
-    <!-- 問題の画面 -->
-    <section id="quiz-screen">
+    <!-- 分野を選ぶ画面（最初に出す） -->
+    <section id="category-screen">
+      <h2>分野を選んでください</h2>
+
+      <!-- 分野のボタンを並べる場所 -->
+      <div id="categories" class="choices"></div>
+    </section>
+
+    <!-- 問題の画面（分野を選んだ後に出す） -->
+    <section id="quiz-screen" hidden>
+      <!-- 選んだ分野を出す場所 -->
+      <p id="quiz-category" class="category"></p>
+
       <!-- 何問目かを出す場所 -->
       <p id="progress" class="progress"></p>
 
@@ -31,11 +42,16 @@
     <!-- 結果の画面（全問を解いた後に出す） -->
     <section id="result-screen" hidden>
       <h2>結果</h2>
+      <!-- 選んだ分野を出す場所 -->
+      <p id="result-category" class="category"></p>
       <p id="score" class="score"></p>
       <p id="last-score"></p>
       <p id="best-score"></p>
       <p id="save-error" class="save-error" hidden>記録を保存できませんでした</p>
-      <button id="retry-button" class="action" type="button">もう一度</button>
+      <div class="result-actions">
+        <button id="retry-button" class="action" type="button">もう一度</button>
+        <button id="change-category-button" class="action" type="button">分野を選び直す</button>
+      </div>
     </section>
   </main>
 

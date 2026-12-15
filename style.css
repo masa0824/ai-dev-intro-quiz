@@ -76,13 +76,20 @@ body {
   display: none !important;
 }
 
-/* 何問目か */
-.progress {
+/* 選んだ分野 */
+.category {
   margin-bottom: 0;
   color: #59636e;
 }
 
-/* 「次の問題」「結果を見る」「もう一度」のボタン */
+/* 何問目か */
+.progress {
+  margin-top: 0;
+  margin-bottom: 0;
+  color: #59636e;
+}
+
+/* 「次の問題」「結果を見る」「もう一度」「分野を選び直す」のボタン */
 .action {
   padding: 12px 24px;
   font-size: 18px;
@@ -91,6 +98,13 @@ body {
   color: #ffffff;
   border: none;
   border-radius: 6px;
+}
+
+/* 結果の画面のボタンを横に並べる場所（幅が足りないときは折り返す） */
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* 結果の点数 */
