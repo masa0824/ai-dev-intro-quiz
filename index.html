@@ -14,6 +14,12 @@
     <section id="category-screen">
       <h2>分野を選んでください</h2>
 
+      <!-- 制限時間を付けるかどうかのチェック（文字は app.js が秒数を入れて出す） -->
+      <label class="timer-setting">
+        <input id="timer-checkbox" type="checkbox" checked>
+        <span id="timer-setting-text"></span>
+      </label>
+
       <!-- 分野のボタンを並べる場所 -->
       <div id="categories" class="choices"></div>
     </section>
@@ -28,6 +34,9 @@
 
       <!-- 何問目かを出す場所 -->
       <p id="progress" class="progress"></p>
+
+      <!-- 残りの秒数を出す場所（aria-live="off" は、画面の読み上げで毎秒読まないため） -->
+      <p id="timer" class="timer" role="timer" aria-live="off" hidden></p>
 
       <!-- 問題文を出す場所（tabindex="-1" は、app.js からフォーカスを移すため） -->
       <p id="question" class="question" tabindex="-1"></p>

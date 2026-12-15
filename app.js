@@ -2,14 +2,18 @@
 // 最初に分野を選ぶ。選んだ分野の問題を1問ずつ出し、全問を解いたら点数を出して、
 // 分野ごとの記録をブラウザ（localStorage）に残す。
 // 問題は毎回ランダムな順に出す（選択肢の並びはそのまま）。
+// 1問ごとに制限時間（タイマー）を付けられる。時間が切れたら不正解にする。
 
 const categoryScreenEl = document.getElementById("category-screen");
 const categoriesEl = document.getElementById("categories");
+const timerCheckbox = document.getElementById("timer-checkbox");
+const timerSettingTextEl = document.getElementById("timer-setting-text");
 
 const quizScreenEl = document.getElementById("quiz-screen");
 const quizCategoryEl = document.getElementById("quiz-category");
 const quitButton = document.getElementById("quit-button");
 const progressEl = document.getElementById("progress");
+const timerEl = document.getElementById("timer");
 const questionEl = document.getElementById("question");
 const choicesEl = document.getElementById("choices");
 const resultEl = document.getElementById("result");
@@ -33,10 +37,21 @@ const CATEGORIES = [ALL_CATEGORY, "HTML", "CSS", "JavaScript", "Git"];
 // 「すべて」はこの名前のまま、ほかの分野は後ろに「-HTML」のように分野の名前を付ける。
 const STORAGE_KEY = "ai-dev-intro-quiz";
 
+// 1問の制限時間（秒）。変えるときはここだけを直す（画面の文字もこの数字から作る）
+const TIME_LIMIT_SECONDS = 20;
+
+// 残りがこの秒数以下になったら、残りの秒数に is-low を付ける
+const LOW_TIME_SECONDS = 5;
+
+// 「制限時間を付ける」の設定を残すときの名前（キー）。点数の記録とは別に残す
+const TIMER_SETTING_KEY = "ai-dev-intro-quiz-timer-enabled";
+
 let currentCategory = ALL_CATEGORY; // 今選んでいる分野
 let currentIndex = 0; // 今が何問目か（0から数える）
 let correctCount = 0; // 正解した数
 let quizQuestions = []; // 今回の出題の順に並べた問題
+let timerId = null; // 動いている時計の番号（止まっているときは null）
+let timerEndTime = 0; // 今の問題の時間が切れる時刻（ミリ秒）
 
 // 配列の並びを入れ替えた写しを返す（フィッシャー–イェーツ）
 // 元の配列（QUESTIONS）は変えない。
@@ -71,8 +86,56 @@ function createCategoryButtons() {
   });
 }
 
+// 「制限時間を付ける」の設定を読む（無いとき・読めないときは、付ける）
+function loadTimerSetting() {
+  try {
+    return localStorage.getItem(TIMER_SETTING_KEY) !== "off";
+  } catch (error) {
+    return true;
+  }
+}
+
+// 「制限時間を付ける」の設定を書く（書けなくても、ページを開いている間は選んだとおりに動く）
+function saveTimerSetting(enabled) {
+  try {
+    localStorage.setItem(TIMER_SETTING_KEY, enabled ? "on" : "off");
+  } catch (error) {
+    // 次に開いたときに元に戻るだけなので、何もしない
+  }
+}
+
+// 時計を始める（「制限時間を付ける」が外れているときは、残りの秒数を隠して何もしない）
+function startTimer() {
+  stopTimer();
+  timerEl.hidden = !timerCheckbox.checked;
+  if (!timerCheckbox.checked) {
+    return;
+  }
+  timerEndTime = Date.now() + TIME_LIMIT_SECONDS * 1000;
+  timerId = setInterval(updateTimer, 200);
+  updateTimer();
+}
+
+// 時計を止める（残りの秒数の表示は、止めたときのまま残す）
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+
+// 残りの秒数を出し、0になったら時間切れにする
+// 1ずつ引くと、ほかのタブを見ている間にずれるので、時間が切れる時刻と今の時刻の差で出す。
+function updateTimer() {
+  const leftSeconds = Math.max(0, Math.ceil((timerEndTime - Date.now()) / 1000));
+  timerEl.textContent = "残り " + leftSeconds + "秒";
+  timerEl.classList.toggle("is-low", leftSeconds <= LOW_TIME_SECONDS);
+  if (leftSeconds === 0) {
+    checkAnswer(null);
+  }
+}
+
 // 分野を選ぶ画面に戻る（問題の途中で戻ったときは、記録を保存しない）
 function showCategoryScreen() {
+  stopTimer();
   quizScreenEl.hidden = true;
   resultScreenEl.hidden = true;
   categoryScreenEl.hidden = false;
@@ -118,11 +181,16 @@ function showQuestion() {
 
   // キーボードの位置（フォーカス）を問題文に移す
   questionEl.focus();
+
+  startTimer();
 }
 
-// 選んだ答えを正解の番号と比べて、結果を出す
+// 選んだ答えを正解の番号と比べて、結果を出す（時間切れのときは selected を null にして呼ぶ）
 function checkAnswer(selected) {
+  stopTimer();
+
   const current = quizQuestions[currentIndex];
+  const isTimeUp = selected === null;
 
   // 答えた後は選択肢を押せないようにし、
   // 正解のボタンは緑、選んだボタンが不正解なら赤にする
@@ -146,7 +214,7 @@ function checkAnswer(selected) {
     resultEl.className = "result correct";
   } else {
     const correctText = current.choices[current.answer];
-    resultEl.textContent = "不正解…（正解は " + correctText + "）";
+    resultEl.textContent = (isTimeUp ? "時間切れ" : "不正解") + "…（正解は " + correctText + "）";
     resultEl.className = "result wrong";
   }
 
@@ -154,7 +222,14 @@ function checkAnswer(selected) {
   const isLast = currentIndex === quizQuestions.length - 1;
   nextButton.textContent = isLast ? "結果を見る" : "次の問題";
   nextButton.hidden = false;
-  nextButton.focus();
+
+  // キーボードの位置（フォーカス）を「次の問題」に移す。
+  // 時間切れのときは問題文に移す（同時に Enter を押して、正解を見ないまま進まないように）
+  if (isTimeUp) {
+    questionEl.focus();
+  } else {
+    nextButton.focus();
+  }
 }
 
 // 「次の問題」「結果を見る」を押したとき
@@ -204,6 +279,8 @@ function rate(result) {
 
 // 全問を解いた後：点数を出し、記録を更新して、前回の点数と最高点を出す
 function showResult() {
+  stopTimer();
+
   const now = { score: correctCount, total: quizQuestions.length };
 
   // 今回の結果を保存する前に、前の記録を読む
@@ -237,6 +314,20 @@ retryButton.addEventListener("click", () => startQuiz(currentCategory));
 // 「分野を選び直す」（問題の画面・結果の画面）を押したとき：分野を選ぶ画面に戻る
 quitButton.addEventListener("click", showCategoryScreen);
 changeCategoryButton.addEventListener("click", showCategoryScreen);
+
+// 「制限時間を付ける」のチェックを変えたとき：設定を残す
+timerCheckbox.addEventListener("change", () => saveTimerSetting(timerCheckbox.checked));
+
+// ほかのタブから戻ったとき：残りの秒数をすぐに出し直す
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && timerId !== null) {
+    updateTimer();
+  }
+});
+
+// 「制限時間を付ける」の文字に秒数を入れ、前に選んだ設定に合わせる
+timerSettingTextEl.textContent = "制限時間を付ける（1問" + TIME_LIMIT_SECONDS + "秒）";
+timerCheckbox.checked = loadTimerSetting();
 
 // 分野のボタンを並べる（最初は分野を選ぶ画面が出ている）
 createCategoryButtons();
