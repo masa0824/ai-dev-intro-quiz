@@ -20,14 +20,17 @@
 
     <!-- 問題の画面（分野を選んだ後に出す） -->
     <section id="quiz-screen" hidden>
-      <!-- 選んだ分野を出す場所 -->
-      <p id="quiz-category" class="category"></p>
+      <!-- 選んだ分野と、途中でやめて分野の画面に戻るボタン -->
+      <div class="quiz-header">
+        <p id="quiz-category" class="category"></p>
+        <button id="quit-button" class="sub-action" type="button">分野を選び直す</button>
+      </div>
 
       <!-- 何問目かを出す場所 -->
       <p id="progress" class="progress"></p>
 
-      <!-- 問題文を出す場所 -->
-      <p id="question" class="question"></p>
+      <!-- 問題文を出す場所（tabindex="-1" は、app.js からフォーカスを移すため） -->
+      <p id="question" class="question" tabindex="-1"></p>
 
       <!-- 選択肢のボタンを並べる場所 -->
       <div id="choices" class="choices"></div>
@@ -41,7 +44,8 @@
 
     <!-- 結果の画面（全問を解いた後に出す） -->
     <section id="result-screen" hidden>
-      <h2>結果</h2>
+      <!-- tabindex="-1" は、app.js からフォーカスを移すため -->
+      <h2 id="result-title" tabindex="-1">結果</h2>
       <!-- 選んだ分野を出す場所 -->
       <p id="result-category" class="category"></p>
       <p id="score" class="score"></p>

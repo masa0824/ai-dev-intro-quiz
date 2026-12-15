@@ -1,13 +1,14 @@
 // クイズの動き
 // 最初に分野を選ぶ。選んだ分野の問題を1問ずつ出し、全問を解いたら点数を出して、
 // 分野ごとの記録をブラウザ（localStorage）に残す。
-// 出題の順は毎回入れ替える（選択肢の並びはそのまま）。
+// 問題は毎回ランダムな順に出す（選択肢の並びはそのまま）。
 
 const categoryScreenEl = document.getElementById("category-screen");
 const categoriesEl = document.getElementById("categories");
 
 const quizScreenEl = document.getElementById("quiz-screen");
 const quizCategoryEl = document.getElementById("quiz-category");
+const quitButton = document.getElementById("quit-button");
 const progressEl = document.getElementById("progress");
 const questionEl = document.getElementById("question");
 const choicesEl = document.getElementById("choices");
@@ -15,6 +16,7 @@ const resultEl = document.getElementById("result");
 const nextButton = document.getElementById("next-button");
 
 const resultScreenEl = document.getElementById("result-screen");
+const resultTitleEl = document.getElementById("result-title");
 const resultCategoryEl = document.getElementById("result-category");
 const scoreEl = document.getElementById("score");
 const lastScoreEl = document.getElementById("last-score");
@@ -69,6 +71,14 @@ function createCategoryButtons() {
   });
 }
 
+// 分野を選ぶ画面に戻る（問題の途中で戻ったときは、記録を保存しない）
+function showCategoryScreen() {
+  quizScreenEl.hidden = true;
+  resultScreenEl.hidden = true;
+  categoryScreenEl.hidden = false;
+  categoriesEl.querySelector("button").focus();
+}
+
 // 選んだ分野の問題を、順を入れ替えて最初から出す
 function startQuiz(category) {
   currentCategory = category;
@@ -105,6 +115,9 @@ function showQuestion() {
     button.addEventListener("click", () => checkAnswer(index));
     choicesEl.appendChild(button);
   });
+
+  // キーボードの位置（フォーカス）を問題文に移す
+  questionEl.focus();
 }
 
 // 選んだ答えを正解の番号と比べて、結果を出す
@@ -213,18 +226,17 @@ function showResult() {
 
   quizScreenEl.hidden = true;
   resultScreenEl.hidden = false;
-  retryButton.focus();
+
+  // キーボードの位置（フォーカス）を「結果」の見出しに移す
+  resultTitleEl.focus();
 }
 
 // 「もう一度」を押したとき：同じ分野を、出題の順を入れ替えて最初から解き直す
 retryButton.addEventListener("click", () => startQuiz(currentCategory));
 
-// 「分野を選び直す」を押したとき：分野を選ぶ画面に戻る
-changeCategoryButton.addEventListener("click", () => {
-  resultScreenEl.hidden = true;
-  categoryScreenEl.hidden = false;
-  categoriesEl.querySelector("button").focus();
-});
+// 「分野を選び直す」（問題の画面・結果の画面）を押したとき：分野を選ぶ画面に戻る
+quitButton.addEventListener("click", showCategoryScreen);
+changeCategoryButton.addEventListener("click", showCategoryScreen);
 
 // 分野のボタンを並べる（最初は分野を選ぶ画面が出ている）
 createCategoryButtons();
