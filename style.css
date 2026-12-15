@@ -84,6 +84,12 @@ button {
   color: #1f2328;
 }
 
+/* 問題が0問の分野のボタン：押せないことが分かるように、文字を灰色、枠を点線にする */
+#categories .choice:disabled {
+  color: #59636e;
+  border-style: dashed;
+}
+
 /* 正解のボタン：緑 */
 .choice.is-correct {
   background: #dafbe1;
