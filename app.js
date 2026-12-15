@@ -1,8 +1,14 @@
 // クイズの動き
-// 問題を1問ずつ出し、全問を解いたら点数を出して、記録をブラウザ（localStorage）に残す。
-// 出題の順は毎回入れ替える（選択肢の並びはそのまま）。
+// 最初に分野を選ぶ。選んだ分野の問題を1問ずつ出し、全問を解いたら点数を出して、
+// 分野ごとの記録をブラウザ（localStorage）に残す。
+// 問題は毎回ランダムな順に出す（選択肢の並びはそのまま）。
+
+const categoryScreenEl = document.getElementById("category-screen");
+const categoriesEl = document.getElementById("categories");
 
 const quizScreenEl = document.getElementById("quiz-screen");
+const quizCategoryEl = document.getElementById("quiz-category");
+const quitButton = document.getElementById("quit-button");
 const progressEl = document.getElementById("progress");
 const questionEl = document.getElementById("question");
 const choicesEl = document.getElementById("choices");
@@ -10,15 +16,24 @@ const resultEl = document.getElementById("result");
 const nextButton = document.getElementById("next-button");
 
 const resultScreenEl = document.getElementById("result-screen");
+const resultTitleEl = document.getElementById("result-title");
+const resultCategoryEl = document.getElementById("result-category");
 const scoreEl = document.getElementById("score");
 const lastScoreEl = document.getElementById("last-score");
 const bestScoreEl = document.getElementById("best-score");
 const saveErrorEl = document.getElementById("save-error");
 const retryButton = document.getElementById("retry-button");
+const changeCategoryButton = document.getElementById("change-category-button");
+
+// 選べる分野（「すべて」のほかは、questions.js の category と同じ名前にする）
+const ALL_CATEGORY = "すべて";
+const CATEGORIES = [ALL_CATEGORY, "HTML", "CSS", "JavaScript", "Git"];
 
 // 記録を残すときの名前（キー）
+// 「すべて」はこの名前のまま、ほかの分野は後ろに「-HTML」のように分野の名前を付ける。
 const STORAGE_KEY = "ai-dev-intro-quiz";
 
+let currentCategory = ALL_CATEGORY; // 今選んでいる分野
 let currentIndex = 0; // 今が何問目か（0から数える）
 let correctCount = 0; // 正解した数
 let quizQuestions = []; // 今回の出題の順に並べた問題
@@ -34,6 +49,48 @@ function shuffle(list) {
     copy[j] = temp;
   }
   return copy;
+}
+
+// 分野の問題だけを取り出す（「すべて」なら全問）
+function getQuestions(category) {
+  if (category === ALL_CATEGORY) {
+    return QUESTIONS;
+  }
+  return QUESTIONS.filter((item) => item.category === category);
+}
+
+// 分野のボタンを、問題の数を付けて並べる
+function createCategoryButtons() {
+  CATEGORIES.forEach((category) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = category + "（" + getQuestions(category).length + "問）";
+    button.addEventListener("click", () => startQuiz(category));
+    categoriesEl.appendChild(button);
+  });
+}
+
+// 分野を選ぶ画面に戻る（問題の途中で戻ったときは、記録を保存しない）
+function showCategoryScreen() {
+  quizScreenEl.hidden = true;
+  resultScreenEl.hidden = true;
+  categoryScreenEl.hidden = false;
+  categoriesEl.querySelector("button").focus();
+}
+
+// 選んだ分野の問題を、順を入れ替えて最初から出す
+function startQuiz(category) {
+  currentCategory = category;
+  quizQuestions = shuffle(getQuestions(category));
+  currentIndex = 0;
+  correctCount = 0;
+
+  quizCategoryEl.textContent = "分野：" + category;
+  categoryScreenEl.hidden = true;
+  resultScreenEl.hidden = true;
+  quizScreenEl.hidden = false;
+  showQuestion();
 }
 
 // 今の問題を出す
@@ -58,6 +115,9 @@ function showQuestion() {
     button.addEventListener("click", () => checkAnswer(index));
     choicesEl.appendChild(button);
   });
+
+  // キーボードの位置（フォーカス）を問題文に移す
+  questionEl.focus();
 }
 
 // 選んだ答えを正解の番号と比べて、結果を出す
@@ -107,20 +167,25 @@ nextButton.addEventListener("click", () => {
   }
 });
 
-// 記録を読む（無いとき・読めないときは null）
+// 今の分野の記録の名前（キー）を返す
+function getStorageKey() {
+  return currentCategory === ALL_CATEGORY ? STORAGE_KEY : STORAGE_KEY + "-" + currentCategory;
+}
+
+// 今の分野の記録を読む（無いとき・読めないときは null）
 function loadRecord() {
   try {
-    const text = localStorage.getItem(STORAGE_KEY);
+    const text = localStorage.getItem(getStorageKey());
     return text ? JSON.parse(text) : null;
   } catch (error) {
     return null;
   }
 }
 
-// 記録を書く（書けたら true）
+// 今の分野の記録を書く（書けたら true）
 function saveRecord(record) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    localStorage.setItem(getStorageKey(), JSON.stringify(record));
     return true;
   } catch (error) {
     return false;
@@ -151,6 +216,7 @@ function showResult() {
 
   const saved = saveRecord({ last: now, best: newBest });
 
+  resultCategoryEl.textContent = "分野：" + currentCategory;
   scoreEl.textContent = formatScore(now) + " 正解";
   lastScoreEl.textContent = last
     ? "前回の点数：" + formatScore(last) + " 正解"
@@ -160,19 +226,17 @@ function showResult() {
 
   quizScreenEl.hidden = true;
   resultScreenEl.hidden = false;
-  retryButton.focus();
+
+  // キーボードの位置（フォーカス）を「結果」の見出しに移す
+  resultTitleEl.focus();
 }
 
-// 「もう一度」を押したとき：出題の順を入れ替えて、最初から解き直す
-retryButton.addEventListener("click", () => {
-  quizQuestions = shuffle(QUESTIONS);
-  currentIndex = 0;
-  correctCount = 0;
-  resultScreenEl.hidden = true;
-  quizScreenEl.hidden = false;
-  showQuestion();
-});
+// 「もう一度」を押したとき：同じ分野を、出題の順を入れ替えて最初から解き直す
+retryButton.addEventListener("click", () => startQuiz(currentCategory));
 
-// 出題の順を入れ替えて、最初の問題を出す
-quizQuestions = shuffle(QUESTIONS);
-showQuestion();
+// 「分野を選び直す」（問題の画面・結果の画面）を押したとき：分野を選ぶ画面に戻る
+quitButton.addEventListener("click", showCategoryScreen);
+changeCategoryButton.addEventListener("click", showCategoryScreen);
+
+// 分野のボタンを並べる（最初は分野を選ぶ画面が出ている）
+createCategoryButtons();
