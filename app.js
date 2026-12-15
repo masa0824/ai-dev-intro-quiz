@@ -74,13 +74,15 @@ function getQuestions(category) {
   return QUESTIONS.filter((item) => item.category === category);
 }
 
-// 分野のボタンを、問題の数を付けて並べる
+// 分野のボタンを、問題の数を付けて並べる（0問の分野は押せないようにする）
 function createCategoryButtons() {
   CATEGORIES.forEach((category) => {
+    const count = getQuestions(category).length;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "choice";
-    button.textContent = category + "（" + getQuestions(category).length + "問）";
+    button.textContent = category + "（" + count + "問）";
+    button.disabled = count === 0;
     button.addEventListener("click", () => startQuiz(category));
     categoriesEl.appendChild(button);
   });
@@ -247,11 +249,25 @@ function getStorageKey() {
   return currentCategory === ALL_CATEGORY ? STORAGE_KEY : STORAGE_KEY + "-" + currentCategory;
 }
 
-// 今の分野の記録を読む（無いとき・読めないときは null）
+// 1回分の結果が正しい形か（問題の数が1以上の整数で、正解の数が0からその数までの整数か）
+function isValidResult(result) {
+  return (
+    Boolean(result) &&
+    Number.isInteger(result.total) &&
+    Number.isInteger(result.score) &&
+    result.total >= 1 &&
+    result.score >= 0 &&
+    result.score <= result.total
+  );
+}
+
+// 今の分野の記録を読む（無いとき・読めないとき・形がおかしいときは null）
 function loadRecord() {
   try {
     const text = localStorage.getItem(getStorageKey());
-    return text ? JSON.parse(text) : null;
+    const record = text ? JSON.parse(text) : null;
+    // 前回（last）と最高点（best）は必ずいっしょに保存するので、両方が正しい形のときだけ使う
+    return record && isValidResult(record.last) && isValidResult(record.best) ? record : null;
   } catch (error) {
     return null;
   }
