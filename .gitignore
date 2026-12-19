@@ -10,6 +10,10 @@ desktop.ini
 .DS_Store
 .vscode/
 
+# Claude Code の、自分だけの設定と worktree の置き場所
+.claude/settings.local.json
+.claude/worktrees/
+
 # 一時ファイル
 *.log
 *.tmp
