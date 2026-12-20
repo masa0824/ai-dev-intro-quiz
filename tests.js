@@ -209,6 +209,11 @@
     check(label, getText("best-score"), expectedBest);
   }
 
+  // 結果の画面の「まちがえた問題」の一覧に出ている文
+  function getMissedTexts() {
+    return Array.from(byId("missed-list").querySelectorAll("li")).map((item) => item.textContent);
+  }
+
   // ---------- 5. テストの中身 ----------
 
   // 全部の問題を調べて、よくない問題が無いことを確かめる
@@ -462,6 +467,39 @@
             "出ていない"
           );
         });
+      },
+    },
+    {
+      name: "まちがえた問題：不正解と時間切れの問題だけが、正解といっしょに結果の画面に出る",
+      run: () => {
+        startCategory(ALL);
+
+        // 1問目は時間切れ、2問目は不正解にして、残りの問題は全部正解する
+        const missed = [getShownQuestion()];
+        advanceSeconds(TIME_LIMIT_SECONDS);
+        press(byId("next-button"));
+        missed.push(getShownQuestion());
+        answerQuestion(false);
+        press(byId("next-button"));
+        finishQuiz(countQuestions(ALL));
+
+        check("「まちがえた問題」の一覧", byId("missed").hidden ? "出ていない" : "出ている", "出ている");
+        check("一覧に出た問題の数", getMissedTexts().length, missed.length);
+        missed.forEach((item, index) => {
+          const text = item.question + "（正解は " + item.choices[item.answer] + "）";
+          check("一覧の" + (index + 1) + "つ目", getMissedTexts()[index], text);
+        });
+      },
+    },
+    {
+      name: "まちがえた問題：全部正解したときは、一覧が出ない（1回前の一覧も残らない）",
+      run: () => {
+        const total = countQuestions(ALL);
+        solve(ALL, 0);
+        check("全問不正解のときの、一覧の問題の数", getMissedTexts().length, total);
+        solve(ALL, total);
+        check("全問正解のときの一覧", byId("missed").hidden ? "出ていない" : "出ている", "出ていない");
+        check("全問正解のときの、一覧の問題の数", getMissedTexts().length, 0);
       },
     },
   ];
