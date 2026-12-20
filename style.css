@@ -208,6 +208,21 @@ button {
   font-size: 28px;
 }
 
+/* 結果の画面の「まちがえた問題」の一覧 */
+.missed h3 {
+  margin: 24px 0 8px;
+  font-size: 18px;
+}
+
+.missed ul {
+  margin: 0 0 24px;
+  padding-left: 24px;
+}
+
+.missed li {
+  margin: 0 0 8px;
+}
+
 /* 記録を保存できなかったときの文 */
 .save-error {
   color: #cf222e;

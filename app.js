@@ -26,6 +26,8 @@ const scoreEl = document.getElementById("score");
 const lastScoreEl = document.getElementById("last-score");
 const bestScoreEl = document.getElementById("best-score");
 const saveErrorEl = document.getElementById("save-error");
+const missedEl = document.getElementById("missed");
+const missedListEl = document.getElementById("missed-list");
 const retryButton = document.getElementById("retry-button");
 const changeCategoryButton = document.getElementById("change-category-button");
 
@@ -49,6 +51,7 @@ const TIMER_SETTING_KEY = "ai-dev-intro-quiz-timer-enabled";
 let currentCategory = ALL_CATEGORY; // 今選んでいる分野
 let currentIndex = 0; // 今が何問目か（0から数える）
 let correctCount = 0; // 正解した数
+let missedQuestions = []; // まちがえた問題（時間切れも入れる）
 let quizQuestions = []; // 今回の出題の順に並べた問題
 let timerId = null; // 動いている時計の番号（止まっているときは null）
 let timerEndTime = 0; // 今の問題の時間が切れる時刻（ミリ秒）
@@ -150,6 +153,7 @@ function startQuiz(category) {
   quizQuestions = shuffle(getQuestions(category));
   currentIndex = 0;
   correctCount = 0;
+  missedQuestions = [];
 
   quizCategoryEl.textContent = "分野：" + category;
   categoryScreenEl.hidden = true;
@@ -215,6 +219,7 @@ function checkAnswer(selected) {
     resultEl.textContent = "正解！";
     resultEl.className = "result correct";
   } else {
+    missedQuestions.push(current);
     const correctText = current.choices[current.answer];
     resultEl.textContent = (isTimeUp ? "時間切れ" : "不正解") + "…（正解は " + correctText + "）";
     resultEl.className = "result wrong";
@@ -293,7 +298,18 @@ function rate(result) {
   return result.total > 0 ? result.score / result.total : 0;
 }
 
-// 全問を解いた後：点数を出し、記録を更新して、前回の点数と最高点を出す
+// まちがえた問題と正解を、一覧にして出す（全部正解のときは、一覧を隠す）
+function showMissedQuestions() {
+  missedListEl.textContent = "";
+  missedQuestions.forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item.question + "（正解は " + item.choices[item.answer] + "）";
+    missedListEl.appendChild(li);
+  });
+  missedEl.hidden = missedQuestions.length === 0;
+}
+
+// 全問を解いた後：点数を出し、記録を更新して、前回の点数と最高点とまちがえた問題を出す
 function showResult() {
   stopTimer();
 
@@ -316,6 +332,7 @@ function showResult() {
     : "前回の記録はありません";
   bestScoreEl.textContent = "最高点：" + formatScore(newBest) + " 正解";
   saveErrorEl.hidden = saved;
+  showMissedQuestions();
 
   quizScreenEl.hidden = true;
   resultScreenEl.hidden = false;
